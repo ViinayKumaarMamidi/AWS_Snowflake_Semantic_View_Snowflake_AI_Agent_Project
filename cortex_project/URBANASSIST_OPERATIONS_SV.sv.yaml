@@ -1,0 +1,329 @@
+name: URBANASSIST_OPERATIONS_SV
+description: Governed operational analytics for the UrbanAssist home-services marketplace
+tables:
+  - name: BOOKINGS
+    synonyms:
+      - bookings
+      - appointments
+      - jobs
+      - orders
+    description: One row per latest booking state
+    base_table:
+      database: URBANASSIST_DB
+      schema: GOLD
+      table: FACT_BOOKING
+    primary_key:
+      columns:
+        - BOOKING_ID
+    dimensions:
+      - name: BOOKING_CITY
+        synonyms:
+          - city
+          - market
+        description: City where the service was requested
+        expr: booking_city
+        data_type: VARCHAR(16777216)
+        access_modifier: public_access
+      - name: BOOKING_ID
+        description: Unique booking identifier
+        expr: booking_id
+        data_type: VARCHAR(16777216)
+        access_modifier: public_access
+      - name: BOOKING_STATUS
+        synonyms:
+          - status
+          - job status
+        expr: booking_status
+        data_type: VARCHAR(16777216)
+        access_modifier: public_access
+      - name: PAYMENT_METHOD
+        expr: payment_method
+        data_type: VARCHAR(16777216)
+        access_modifier: public_access
+    facts:
+      - name: CANCELLED_FLAG
+        expr: cancelled_booking_count
+        data_type: "NUMBER(1,0)"
+        access_modifier: public_access
+      - name: COMPLETED_FLAG
+        expr: completed_booking_count
+        data_type: "NUMBER(1,0)"
+        access_modifier: public_access
+      - name: DISCOUNT_AMOUNT
+        expr: discount_amount
+        data_type: "NUMBER(12,2)"
+        access_modifier: public_access
+      - name: FINAL_AMOUNT
+        expr: final_amount
+        data_type: "NUMBER(12,2)"
+        access_modifier: public_access
+      - name: GROSS_AMOUNT
+        expr: gross_amount
+        data_type: "NUMBER(12,2)"
+        access_modifier: public_access
+      - name: RATING
+        expr: rating
+        data_type: "NUMBER(38,0)"
+        access_modifier: public_access
+      - name: SERVICE_DURATION_MINUTES
+        expr: service_duration_minutes
+        data_type: "NUMBER(18,0)"
+        access_modifier: public_access
+    metrics:
+      - name: AVERAGE_BOOKING_VALUE
+        synonyms:
+          - ABV
+          - average order value
+        expr: AVG(bookings.final_amount)
+        access_modifier: public_access
+      - name: AVERAGE_RATING
+        expr: AVG(bookings.rating)
+        access_modifier: public_access
+      - name: AVERAGE_SERVICE_DURATION
+        expr: AVG(bookings.service_duration_minutes)
+        access_modifier: public_access
+      - name: CANCELLATION_RATE
+        description: Cancelled bookings divided by all bookings
+        expr: "SUM(bookings.cancelled_flag) / NULLIF(COUNT(booking_id), 0)"
+        access_modifier: public_access
+      - name: CANCELLED_BOOKINGS
+        description: Number of bookings whose latest status is cancelled
+        expr: SUM(bookings.cancelled_flag)
+        access_modifier: public_access
+      - name: COMPLETED_BOOKINGS
+        description: Number of bookings whose latest status is completed
+        expr: SUM(bookings.completed_flag)
+        access_modifier: public_access
+      - name: COMPLETION_RATE
+        description: Completed bookings divided by all bookings
+        expr: "SUM(bookings.completed_flag) / NULLIF(COUNT(booking_id), 0)"
+        access_modifier: public_access
+      - name: GROSS_REVENUE
+        synonyms:
+          - gross sales
+          - GMV
+        expr: SUM(bookings.gross_amount)
+        access_modifier: public_access
+      - name: NET_REVENUE
+        synonyms:
+          - revenue
+          - sales
+          - earnings
+        expr: SUM(bookings.final_amount)
+        access_modifier: public_access
+      - name: TOTAL_BOOKINGS
+        description: Number of distinct bookings
+        expr: COUNT(booking_id)
+        access_modifier: public_access
+  - name: CUSTOMERS
+    description: Customer profile at its current Type 1 state
+    base_table:
+      database: URBANASSIST_DB
+      schema: GOLD
+      table: DIM_CUSTOMER
+    primary_key:
+      columns:
+        - CUSTOMER_KEY
+    dimensions:
+      - name: CUSTOMER_HOME_CITY
+        expr: home_city
+        data_type: VARCHAR(16777216)
+        access_modifier: public_access
+      - name: CUSTOMER_SEGMENT
+        synonyms:
+          - segment
+          - customer type
+        expr: customer_segment
+        data_type: VARCHAR(16777216)
+        access_modifier: public_access
+    time_dimensions: []
+  - name: DATES
+    description: Calendar attributes for the booking creation date
+    base_table:
+      database: URBANASSIST_DB
+      schema: GOLD
+      table: DIM_DATE
+    primary_key:
+      columns:
+        - DATE_KEY
+    dimensions:
+      - name: BOOKING_DATE
+        synonyms:
+          - date
+          - booking date
+        expr: full_date
+        data_type: DATE
+        access_modifier: public_access
+      - name: DAY_NAME
+        expr: day_name
+        data_type: VARCHAR(16777216)
+        access_modifier: public_access
+      - name: IS_WEEKEND
+        expr: is_weekend
+        data_type: BOOLEAN
+        access_modifier: public_access
+      - name: MONTH_NAME
+        expr: month_name
+        data_type: VARCHAR(16777216)
+        access_modifier: public_access
+      - name: QUARTER
+        expr: quarter
+        data_type: "NUMBER(38,0)"
+        access_modifier: public_access
+      - name: YEAR
+        expr: year
+        data_type: "NUMBER(38,0)"
+        access_modifier: public_access
+  - name: PROVIDERS
+    description: Historical provider version effective for each booking
+    base_table:
+      database: URBANASSIST_DB
+      schema: GOLD
+      table: DIM_PROVIDER_SCD2
+    primary_key:
+      columns:
+        - PROVIDER_KEY
+    dimensions:
+      - name: ACTIVE_STATUS
+        expr: active_status
+        data_type: VARCHAR(16777216)
+        access_modifier: public_access
+      - name: EXPERIENCE_LEVEL
+        expr: experience_level
+        data_type: VARCHAR(16777216)
+        access_modifier: public_access
+      - name: OPERATING_ZONE
+        expr: operating_zone
+        data_type: VARCHAR(16777216)
+        access_modifier: public_access
+      - name: PROVIDER_CITY
+        expr: primary_city
+        data_type: VARCHAR(16777216)
+        access_modifier: public_access
+      - name: PROVIDER_ID
+        expr: provider_id
+        data_type: VARCHAR(16777216)
+        access_modifier: public_access
+      - name: PROVIDER_NAME
+        synonyms:
+          - professional
+          - partner
+        expr: provider_name
+        data_type: VARCHAR(16777216)
+        access_modifier: public_access
+      - name: PROVIDER_TIER
+        synonyms:
+          - tier
+          - provider level
+        expr: provider_tier
+        data_type: VARCHAR(16777216)
+        access_modifier: public_access
+  - name: REVIEWS
+    description: AI-derived insight for reviewed bookings
+    base_table:
+      database: URBANASSIST_DB
+      schema: GOLD
+      table: FACT_REVIEW_INSIGHT
+    primary_key:
+      columns:
+        - BOOKING_ID
+    dimensions:
+      - name: COMPLAINT_THEME
+        synonyms:
+          - complaint
+          - issue
+          - review category
+        expr: complaint_category
+        data_type: VARCHAR(16777216)
+        access_modifier: public_access
+      - name: SENTIMENT
+        synonyms:
+          - sentiment
+          - customer mood
+        expr: sentiment_label
+        data_type: VARCHAR(16777216)
+        access_modifier: public_access
+    metrics:
+      - name: ENRICHED_REVIEW_COUNT
+        description: Number of reviews processed by Snowflake AI Functions
+        expr: COUNT(booking_id)
+        access_modifier: public_access
+      - name: NEGATIVE_REVIEW_COUNT
+        description: Number of AI-enriched reviews with negative overall sentiment
+        expr: COUNT_IF(sentiment_label = 'negative')
+        access_modifier: public_access
+  - name: SERVICES
+    synonyms:
+      - services
+      - offerings
+    description: Home-service catalog
+    base_table:
+      database: URBANASSIST_DB
+      schema: GOLD
+      table: DIM_SERVICE
+    primary_key:
+      columns:
+        - SERVICE_KEY
+    dimensions:
+      - name: SERVICE_CATEGORY
+        synonyms:
+          - category
+          - service type
+        expr: service_category
+        data_type: VARCHAR(16777216)
+        access_modifier: public_access
+      - name: SERVICE_NAME
+        expr: service_name
+        data_type: VARCHAR(16777216)
+        access_modifier: public_access
+      - name: SKILL_LEVEL_REQUIRED
+        expr: skill_level_required
+        data_type: VARCHAR(16777216)
+        access_modifier: public_access
+relationships:
+  - name: BOOKINGS_TO_CUSTOMERS
+    left_table: BOOKINGS
+    right_table: CUSTOMERS
+    relationship_columns:
+      - left_column: CUSTOMER_KEY
+        right_column: CUSTOMER_KEY
+  - name: BOOKINGS_TO_DATES
+    left_table: BOOKINGS
+    right_table: DATES
+    relationship_columns:
+      - left_column: BOOKING_DATE_KEY
+        right_column: DATE_KEY
+  - name: BOOKINGS_TO_PROVIDERS
+    left_table: BOOKINGS
+    right_table: PROVIDERS
+    relationship_columns:
+      - left_column: PROVIDER_KEY
+        right_column: PROVIDER_KEY
+  - name: BOOKINGS_TO_SERVICES
+    left_table: BOOKINGS
+    right_table: SERVICES
+    relationship_columns:
+      - left_column: SERVICE_KEY
+        right_column: SERVICE_KEY
+  - name: REVIEWS_TO_BOOKINGS
+    left_table: REVIEWS
+    right_table: BOOKINGS
+    relationship_columns:
+      - left_column: BOOKING_ID
+        right_column: BOOKING_ID
+module_custom_instructions:
+  sql_generation: Round rates to four decimals and currency metrics to two decimals. Use booking creation date unless the user explicitly requests another timestamp.
+  question_categorization: "This model covers bookings, customers, services, provider history, revenue, ratings, cancellations, service duration, and enriched review sentiment. Ask for clarification when a time period or comparison group is ambiguous."
+verified_queries:
+  - name: CANCELLATION_RATE_BY_CITY
+    sql: "SELECT booking_city, SUM(cancelled_booking_count) / NULLIF(COUNT(*), 0) AS cancellation_rate FROM URBANASSIST_DB.GOLD.FACT_BOOKING GROUP BY booking_city ORDER BY cancellation_rate DESC"
+    question: What is the cancellation rate by city?
+    verified_at: 1789142400
+    verified_by: (STEWARD = urbanassist_data_team)
+    use_as_onboarding_question: true
+  - name: REVENUE_BY_SERVICE_CATEGORY
+    sql: "SELECT s.service_category, SUM(b.final_amount) AS net_revenue FROM URBANASSIST_DB.GOLD.FACT_BOOKING b JOIN URBANASSIST_DB.GOLD.DIM_SERVICE s ON b.service_key = s.service_key GROUP BY s.service_category ORDER BY net_revenue DESC"
+    question: Which service category generated the most revenue?
+    verified_at: 1789142400
+    verified_by: (STEWARD = urbanassist_data_team)
+    use_as_onboarding_question: true
