@@ -1,0 +1,7 @@
+version: 1
+artifacts:
+  - path: URBANASSIST_OPERATIONS_SV.sv.yaml
+    type: semantic_view
+    targets:
+      default:
+        object: URBANASSIST_DB.INTELLIGENCE.URBANASSIST_OPERATIONS_SV
