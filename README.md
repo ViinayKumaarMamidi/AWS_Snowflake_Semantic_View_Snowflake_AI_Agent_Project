@@ -49,6 +49,10 @@ Snowflake objects:
 
 <img width="1672" height="941" alt="image" src="https://github.com/user-attachments/assets/1cc6f960-850b-49c1-8382-2a6684437010" />
 
+**Data Model Details:**
+
+<img width="1672" height="941" alt="image" src="https://github.com/user-attachments/assets/6a41a7f9-dd8d-480c-a9b1-8127f3b77e35" />
+
 
 The two event streams have different responsibilities:
 
