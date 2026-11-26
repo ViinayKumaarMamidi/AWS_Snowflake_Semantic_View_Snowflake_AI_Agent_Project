@@ -47,7 +47,8 @@ Snowflake objects:
 
 ## End-to-end architecture
 
-![UrbanAssist 360 end-to-end architecture](docs/diagrams/architecture.png)
+<img width="1672" height="941" alt="image" src="https://github.com/user-attachments/assets/1cc6f960-850b-49c1-8382-2a6684437010" />
+
 
 The two event streams have different responsibilities:
 
